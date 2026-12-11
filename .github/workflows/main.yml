@@ -32,10 +32,16 @@ jobs:
           npx cap init "Horizon Drive" "com.horizondrive.game" --web-dir www
           npx cap add android
 
-      - name: Lock Landscape, Hardware Acceleration & Maven Mirror
+      - name: Configure Landscape, Maven Mirror & Kotlin Fix
         run: |
           sed -i 's/<activity/<activity android:screenOrientation="landscape" android:hardwareAccelerated="true"/' android/app/src/main/AndroidManifest.xml
           sed -i 's|mavenCentral()|maven { url "https://maven-central.storage-download.googleapis.com/maven2" }\n        mavenCentral()|g' android/build.gradle
+          cat << 'EOF' >> android/app/build.gradle
+
+          dependencies {
+              implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22"))
+          }
+          EOF
           npx cap sync android
 
       - name: Build Debug APK with Gradle
