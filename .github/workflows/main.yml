@@ -32,16 +32,17 @@ jobs:
           npx cap init "Horizon Drive" "com.horizondrive.game" --web-dir www
           npx cap add android
 
-      - name: Lock Landscape & Enable Hardware Acceleration
+      - name: Lock Landscape, Hardware Acceleration & Maven Mirror
         run: |
           sed -i 's/<activity/<activity android:screenOrientation="landscape" android:hardwareAccelerated="true"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's|mavenCentral()|maven { url "https://maven-central.storage-download.googleapis.com/maven2" }\n        mavenCentral()|g' android/build.gradle
           npx cap sync android
 
       - name: Build Debug APK with Gradle
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --max-workers=2 --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
